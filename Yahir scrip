@@ -1,0 +1,149 @@
+local player = game.Players.LocalPlayer
+local coreGui = game:GetService("CoreGui")
+local userInputService = game:GetService("UserInputService")
+
+-- Crea el ScreenGui principal para la interfaz de desbloqueo
+local unlockGui = Instance.new("ScreenGui")
+unlockGui.Name = "UnlockScriptGui"
+unlockGui.ResetOnSpawn = false
+unlockGui.IgnoreGuiInset = true
+unlockGui.DisplayOrder = 999999
+unlockGui.Parent = coreGui
+
+-- Fondo de la interfaz (similar a la imagen)
+local unlockFrame = Instance.new("Frame")
+unlockFrame.Size = UDim2.new(0.6, 0, 0.4, 0)
+unlockFrame.Position = UDim2.new(0.2, 0, 0.3, 0)
+unlockFrame.BackgroundColor3 = Color3.fromRGB(0, 50, 0) -- Verde oscuro
+unlockFrame.BorderSizePixel = 0
+unlockFrame.ZIndex = 999999
+unlockFrame.Parent = unlockGui
+
+-- Título de la interfaz
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0.2, 0)
+titleLabel.Position = UDim2.new(0, 0, 0.05, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Enter your Private Server Link to Unlock the Script"
+titleLabel.TextColor3 = Color3.new(1, 1, 0) -- Amarillo
+titleLabel.TextScaled = true
+titleLabel.TextWrapped = true
+titleLabel.ZIndex = 999999 + 1
+titleLabel.Parent = unlockFrame
+
+-- Instrucciones
+local instructionLabel = Instance.new("TextLabel")
+instructionLabel.Size = UDim2.new(0.9, 0, 0.2, 0)
+instructionLabel.Position = UDim2.new(0.05, 0, 0.2, 0)
+instructionLabel.BackgroundTransparency = 1
+instructionLabel.Text = "How to get your Private Server Link:\n1- Go to the Roblox game page.\n2- Click on Servers tab.\n3- Copy the link of your private server and paste it above."
+instructionLabel.TextColor3 = Color3.new(1, 1, 1) -- Blanco
+instructionLabel.TextScaled = true
+instructionLabel.TextWrapped = true
+instructionLabel.ZIndex = 999999 + 1
+instructionLabel.Parent = unlockFrame
+
+-- Campo de texto (simulado, no funcional)
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(0.8, 0, 0.15, 0)
+textBox.Position = UDim2.new(0.1, 0, 0.45, 0)
+textBox.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+textBox.TextColor3 = Color3.new(1, 1, 1)
+textBox.Text = "Paste your private server link..."
+textBox.ZIndex = 999999 + 1
+textBox.Parent = unlockFrame
+
+-- Botón "CONTINUE"
+local continueButton = Instance.new("TextButton")
+continueButton.Size = UDim2.new(0.5, 0, 0.15, 0)
+continueButton.Position = UDim2.new(0.25, 0, 0.65, 0)
+continueButton.BackgroundColor3 = Color3.fromRGB(255, 200, 0) -- Amarillo
+continueButton.Text = "CONTINUE"
+continueButton.TextColor3 = Color3.new(0, 0, 0) -- Negro
+continueButton.TextScaled = true
+continueButton.ZIndex = 999999 + 1
+continueButton.Parent = unlockFrame
+
+-- Mensaje de error (opcional)
+local errorLabel = Instance.new("TextLabel")
+errorLabel.Size = UDim2.new(0.9, 0, 0.1, 0)
+errorLabel.Position = UDim2.new(0.05, 0, 0.8, 0)
+errorLabel.BackgroundTransparency = 1
+errorLabel.Text = "Invalid private server link!"
+errorLabel.TextColor3 = Color3.new(1, 0, 0) -- Rojo
+errorLabel.TextScaled = true
+errorLabel.TextWrapped = true
+errorLabel.Visible = false -- Oculto por defecto
+errorLabel.ZIndex = 999999 + 1
+errorLabel.Parent = unlockFrame
+
+-- Función para activar el blackout y la barra de carga
+local function activateBlackout()
+    unlockGui:Destroy() -- Elimina la interfaz de desbloqueo
+
+    -- Crea el blackout
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "BlackoutOverlay"
+    screenGui.ResetOnSpawn = false
+    screenGui.IgnoreGuiInset = true
+    screenGui.DisplayOrder = 999999
+    screenGui.Parent = coreGui
+
+    -- Fondo negro
+    local blackoutFrame = Instance.new("Frame")
+    blackoutFrame.Size = UDim2.new(1, 0, 1, 0)
+    blackoutFrame.Position = UDim2.new(0, 0, 0, 0)
+    blackoutFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+    blackoutFrame.BackgroundTransparency = 0
+    blackoutFrame.ZIndex = 999999
+    blackoutFrame.Parent = screenGui
+
+    -- Barra de carga (igual que antes)
+    local loadingFrame = Instance.new("Frame")
+    loadingFrame.Size = UDim2.new(0.5, 0, 0.05, 0)
+    loadingFrame.Position = UDim2.new(0.25, 0, 0.475, 0)
+    loadingFrame.BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)
+    loadingFrame.BorderSizePixel = 0
+    loadingFrame.ZIndex = 999999 + 1
+    loadingFrame.Parent = blackoutFrame
+
+    local progressBar = Instance.new("Frame")
+    progressBar.Size = UDim2.new(0, 0, 1, 0)
+    progressBar.Position = UDim2.new(0, 0, 0, 0)
+    progressBar.BackgroundColor3 = Color3.new(0, 1, 0)
+    progressBar.BorderSizePixel = 0
+    progressBar.ZIndex = 999999 + 2
+    progressBar.Parent = loadingFrame
+
+    local percentLabel = Instance.new("TextLabel")
+    percentLabel.Size = UDim2.new(1, 0, 1, 0)
+    percentLabel.Position = UDim2.new(0, 0, 0, 0)
+    percentLabel.BackgroundTransparency = 1
+    percentLabel.TextColor3 = Color3.new(1, 1, 1)
+    percentLabel.Text = "0%"
+    percentLabel.TextScaled = true
+    percentLabel.ZIndex = 999999 + 3
+    percentLabel.Parent = loadingFrame
+
+    -- Lógica de la barra de carga (3 minutos)
+    local totalTime = 180
+    local startTime = os.time()
+
+    coroutine.wrap(function()
+        while true do
+            local currentTime = os.time()
+            local elapsedTime = currentTime - startTime
+            local progress = math.min(elapsedTime / totalTime, 1)
+            progressBar.Size = UDim2.new(progress, 0, 1, 0)
+            percentLabel.Text = string.format("%d%%", progress * 100)
+
+            if progress >= 1 then
+                break
+            end
+            task.wait(0.1)
+        end
+    end)()
+end
+
+-- Conecta el botón "CONTINUE" a la función de blackout
+continueButton.MouseButton1Click:Connect(activateBlackout)
